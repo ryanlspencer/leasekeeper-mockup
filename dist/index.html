@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LeaseKeeper</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Bichrome brand (forest + warm paper) echoing the pitch deck; app views reuse the same shell as persistent chrome */
+:root{
+  --paper:#faf7f0; --paper-alt:#f0eadd; --surface:#ffffff;
+  --sage:#dde6d4; --sage-line:#b9c8ad;
+  --ink:#17241b; --ink-soft:#51604d; --ink-faint:#8b9684;
+  --forest:#17301f; --forest-soft:#20412a; --forest-line:#35593f;
+  --cream:#f5f0e2; --cream-soft:#c9d4c1;
+  --accent:#2f6b43; --accent-ink:#ffffff;
+  --info:#2c5d7a; --info-bg:#dbe6ec;
+  --warn:#93681e; --warn-bg:#f1e4c6;
+  --bad:#99392a; --bad-bg:#f3dad3;
+  --good:#2f6b43; --good-bg:#dceadb;
+  --radius-sm:8px; --radius-md:14px; --radius-lg:24px;
+  --shadow-card:0 1px 2px rgba(23,36,27,.06),0 10px 26px -18px rgba(23,36,27,.35);
+  --font-display:'Fraunces',Georgia,'Times New Roman',serif;
+  --font-body:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html,body{background:var(--paper);}
+body{margin:0;font-size:16px;font-family:var(--font-body);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;}
+img,svg{display:block;max-width:100%;}
+a{color:inherit;}
+button{font-family:inherit;}
+::selection{background:var(--sage);color:var(--forest);}
+.wrap{max-width:1160px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));}
+.band{padding-block:4.5rem;}
+.band-tight{padding-block:3rem;}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;line-height:1.08;text-wrap:balance;margin:0;}
+h1{font-size:clamp(2.2rem,5vw,3.6rem);letter-spacing:-.01em;}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem);letter-spacing:-.005em;}
+h3{font-size:1.15rem;font-weight:600;}
+p{margin:0;}
+.lede{font-size:1.1rem;color:var(--ink-soft);max-width:38rem;}
+.eyebrow{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);}
+.eyebrow-dark{color:var(--cream-soft);}
+.section-head{display:flex;flex-direction:column;gap:.9rem;margin-bottom:2.6rem;}
+.tabular{font-variant-numeric:tabular-nums;}
+
+/* header */
+header.site{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--sage-line);z-index:90;}
+.nav-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.9rem;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:.6rem;cursor:pointer;}
+.brand-mark{width:2.1rem;height:2.1rem;border-radius:.6rem;background:var(--forest);color:var(--cream);display:flex;align-items:center;justify-content:center;flex:none;}
+.brand-name{font-family:var(--font-display);font-weight:600;font-size:1.15rem;}
+.proto-pill{font-family:var(--font-mono);font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);border:1px solid var(--sage-line);border-radius:999px;padding:.2rem .55rem;}
+.nav-links{display:flex;gap:1.6rem;align-items:center;font-size:.92rem;color:var(--ink-soft);}
+.nav-link{cursor:pointer;background:none;border:none;color:inherit;font-size:inherit;padding:0;}
+.nav-link:hover{color:var(--ink);}
+.nav-ctas{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.68rem 1.25rem;border-radius:999px;font-weight:600;font-size:.88rem;cursor:pointer;border:1px solid transparent;transition:transform .12s ease,background .15s ease,border-color .15s ease;white-space:nowrap;}
+.btn:hover{transform:translateY(-1px);}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.btn-forest{background:var(--forest);color:var(--cream);}
+.btn-forest:hover{background:var(--forest-soft);}
+.btn-cream{background:var(--cream);color:var(--forest);}
+.btn-cream:hover{background:#fff;}
+.btn-line{background:transparent;border-color:var(--sage-line);color:var(--ink);}
+.btn-line:hover{border-color:var(--forest-line);}
+.btn-line-dark{background:transparent;border-color:rgba(245,240,226,.35);color:var(--cream);}
+.btn-line-dark:hover{border-color:rgba(245,240,226,.7);}
+.btn-sm{padding:.45rem .85rem;font-size:.8rem;}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none;}
+
+/* hero */
+.hero{background:var(--forest);color:var(--cream);}
+.hero-inner{display:flex;flex-direction:column;gap:1.4rem;max-width:44rem;}
+.hero p.lede{color:var(--cream-soft);}
+.hero-ctas{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:.6rem;}
+
+/* icon chip */
+.chip{width:2.6rem;height:2.6rem;border-radius:.7rem;background:var(--surface);color:var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(23,36,27,.1);flex:none;}
+.chip-on-dark{background:var(--forest-soft);color:var(--cream);}
+
+/* generic grids */
+.grid{display:grid;gap:1.25rem;}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.75rem;}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));}
+
+/* cards */
+.card{background:var(--surface);border-radius:var(--radius-md);box-shadow:var(--shadow-card);padding:1.4rem;}
+.card-accent{border-left:3px solid var(--accent);}
+.card-sage{background:var(--sage);box-shadow:none;}
+.card-plain{background:var(--paper-alt);box-shadow:none;}
+.stack{display:flex;flex-direction:column;gap:.8rem;}
+.hr{height:1px;background:var(--sage-line);border:none;}
+
+/* problem band */
+.problem-card{background:var(--sage);border-left:3px solid var(--forest-line);border-radius:var(--radius-md);padding:1.5rem;display:flex;flex-direction:column;gap:1rem;}
+
+/* workspace */
+.ws-card{background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);padding:2rem;display:flex;flex-direction:column;gap:1.25rem;}
+.ws-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.7rem;}
+.ws-list li{display:flex;gap:.6rem;align-items:flex-start;color:var(--ink-soft);}
+.ws-list svg{color:var(--accent);flex:none;margin-top:.15rem;}
+
+/* workflow */
+.lease-clause{background:var(--surface);border-left:3px solid var(--forest-line);border-radius:var(--radius-md);padding:1.1rem 1.3rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;box-shadow:var(--shadow-card);margin-bottom:1.4rem;flex-wrap:wrap;}
+.steps-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
+.step-tile{border-radius:var(--radius-md);padding:1.2rem;min-height:7.5rem;display:flex;flex-direction:column;justify-content:space-between;gap:1rem;background:var(--sage);color:var(--ink);}
+.step-tile.active{background:var(--forest);color:var(--cream);}
+.step-tile.done{background:var(--forest-soft);color:var(--cream);}
+.step-num{font-family:var(--font-mono);font-size:.78rem;opacity:.75;}
+.steps-row.compact{gap:.6rem;}
+.steps-row.compact .step-tile{min-height:auto;padding:.7rem;gap:.4rem;font-size:.78rem;}
+
+/* market cards checker */
+.mkt-card{border-radius:var(--radius-md);padding:1.5rem;display:flex;gap:1rem;align-items:flex-start;}
+.mkt-card.a{background:var(--sage);}
+.mkt-card.b{background:var(--surface);box-shadow:var(--shadow-card);}
+
+/* pilot */
+.pilot{background:var(--forest);color:var(--cream);}
+.pilot-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start;}
+.pilot-path{display:flex;gap:.9rem;padding-block:1rem;border-top:1px solid rgba(245,240,226,.18);}
+.pilot-path:first-of-type{border-top:none;}
+.field{display:flex;flex-direction:column;gap:.35rem;}
+.field label{font-size:.82rem;color:var(--cream-soft);}
+.field input,.field textarea,.field select{font-family:inherit;font-size:.92rem;padding:.65rem .8rem;border-radius:.6rem;border:1px solid rgba(245,240,226,.3);background:rgba(245,240,226,.06);color:var(--cream);}
+.field input::placeholder,.field textarea::placeholder{color:rgba(245,240,226,.45);}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid var(--cream);outline-offset:1px;}
+.radio-row{display:flex;gap:1.2rem;flex-wrap:wrap;}
+.radio-row label{display:flex;align-items:center;gap:.4rem;font-size:.88rem;color:var(--cream-soft);}
+.pilot-form{display:flex;flex-direction:column;gap:1rem;background:rgba(245,240,226,.05);border:1px solid rgba(245,240,226,.15);border-radius:var(--radius-md);padding:1.6rem;}
+.pilot-success{display:flex;flex-direction:column;gap:.7rem;align-items:flex-start;}
+.pilot-success .chip{background:var(--cream);color:var(--forest);}
+
+footer.site{background:var(--paper-alt);border-top:1px solid var(--sage-line);padding-block:2.2rem;}
+.footer-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;color:var(--ink-faint);font-size:.85rem;}
+
+/* pills / badges */
+.pill{display:inline-flex;align-items:center;gap:.3rem;font-family:var(--font-mono);font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;padding:.25rem .55rem;border-radius:999px;white-space:nowrap;}
+.pill-good{background:var(--good-bg);color:var(--good);}
+.pill-warn{background:var(--warn-bg);color:var(--warn);}
+.pill-bad{background:var(--bad-bg);color:var(--bad);}
+.pill-info{background:var(--info-bg);color:var(--info);}
+.pill-neutral{background:var(--sage);color:var(--ink-soft);}
+
+/* app shell */
+.app-shell{min-height:70vh;}
+.app-top{background:var(--surface);border-bottom:1px solid var(--sage-line);}
+.app-top-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.9rem;flex-wrap:wrap;}
+.role-toggle{display:flex;background:var(--paper-alt);border-radius:999px;padding:.25rem;gap:.2rem;}
+.role-btn{border:none;background:none;padding:.4rem .9rem;border-radius:999px;font-size:.82rem;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+.role-btn.active{background:var(--forest);color:var(--cream);}
+.persona-bar{background:var(--sage);color:var(--ink-soft);font-size:.82rem;padding-block:.5rem;}
+.app-body{display:flex;gap:2rem;align-items:flex-start;padding-block:2rem;}
+.app-sidebar{flex:none;width:14rem;display:flex;flex-direction:column;gap:.3rem;position:sticky;top:5.5rem;}
+.app-sidebar button{display:flex;align-items:center;gap:.65rem;text-align:left;border:none;background:none;padding:.6rem .8rem;border-radius:.6rem;font-size:.9rem;color:var(--ink-soft);cursor:pointer;width:100%;}
+.app-sidebar button:hover{background:var(--paper-alt);color:var(--ink);}
+.app-sidebar button.active{background:var(--sage);color:var(--forest);font-weight:600;}
+.app-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1.6rem;}
+@media (max-width:860px){
+  .app-body{flex-direction:column;}
+  .app-sidebar{width:100%;flex-direction:row;flex-wrap:wrap;position:static;}
+  .pilot-grid{grid-template-columns:1fr;}
+  .steps-row{grid-template-columns:repeat(2,1fr);}
+}
+
+/* kpi */
+.kpi-tile{background:var(--surface);border-radius:var(--radius-md);box-shadow:var(--shadow-card);padding:1.1rem 1.3rem;display:flex;flex-direction:column;gap:.35rem;}
+.kpi-tile .num{font-family:var(--font-display);font-size:1.7rem;font-weight:600;}
+.kpi-tile .label{font-size:.78rem;color:var(--ink-faint);}
+.bar-track{height:.5rem;border-radius:999px;background:var(--sage);overflow:hidden;}
+.bar-fill{height:100%;background:var(--accent);border-radius:999px;}
+
+/* lists / tables */
+.list-row{display:flex;align-items:center;gap:1rem;padding:.9rem 0;border-bottom:1px solid var(--sage-line);}
+.list-row:last-child{border-bottom:none;}
+.row-main{flex:1;min-width:0;}
+.row-title{font-weight:600;font-size:.94rem;}
+.row-sub{font-size:.8rem;color:var(--ink-faint);margin-top:.15rem;}
+.table-wrap{overflow-x:auto;}
+table.rentroll{width:100%;border-collapse:collapse;font-size:.88rem;}
+table.rentroll th{text-align:left;font-family:var(--font-mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);padding:.5rem .6rem;border-bottom:1px solid var(--sage-line);}
+table.rentroll td{padding:.75rem .6rem;border-bottom:1px solid var(--sage-line);}
+.filter-row{display:flex;gap:.5rem;flex-wrap:wrap;}
+.filter-pill{border:1px solid var(--sage-line);background:var(--surface);border-radius:999px;padding:.35rem .85rem;font-size:.8rem;cursor:pointer;color:var(--ink-soft);}
+.filter-pill.active{background:var(--forest);color:var(--cream);border-color:var(--forest);}
+
+details.faq{border-bottom:1px solid var(--sage-line);padding-block:.9rem;}
+details.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:1rem;font-weight:600;font-size:.95rem;}
+details.faq summary::-webkit-details-marker{display:none;}
+details.faq summary .chev{transition:transform .15s ease;color:var(--ink-faint);flex:none;}
+details.faq[open] summary .chev{transform:rotate(90deg);}
+details.faq .faq-a{color:var(--ink-soft);margin-top:.7rem;font-size:.9rem;max-width:40rem;}
+
+details.obligation{border:1px solid var(--sage-line);border-radius:var(--radius-md);padding:0;overflow:hidden;background:var(--surface);}
+details.obligation summary{cursor:pointer;list-style:none;padding:1rem 1.2rem;display:flex;align-items:center;gap:1rem;}
+details.obligation summary::-webkit-details-marker{display:none;}
+details.obligation .obl-detail{padding:0 1.2rem 1.3rem;}
+
+details.disclose summary{cursor:pointer;list-style:none;}
+details.disclose summary::-webkit-details-marker{display:none;}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;}
+.form-grid .span2{grid-column:1/-1;}
+@media (max-width:480px){.form-grid{grid-template-columns:1fr;}}
+.lk-field{display:flex;flex-direction:column;gap:.3rem;}
+.lk-field label{font-size:.8rem;color:var(--ink-soft);font-weight:600;}
+.lk-field input,.lk-field select,.lk-field textarea{font-family:inherit;font-size:.9rem;padding:.6rem .75rem;border-radius:.55rem;border:1px solid var(--sage-line);background:var(--paper);}
+.lk-field input:focus,.lk-field select:focus,.lk-field textarea:focus{outline:2px solid var(--accent);outline-offset:1px;}
+
+.thread{display:flex;flex-direction:column;gap:.8rem;max-height:22rem;overflow-y:auto;padding-right:.3rem;}
+.msg{max-width:80%;padding:.7rem .9rem;border-radius:.9rem;font-size:.88rem;}
+.msg.them{background:var(--paper-alt);align-self:flex-start;border-bottom-left-radius:.2rem;}
+.msg.mine{background:var(--forest);color:var(--cream);align-self:flex-end;border-bottom-right-radius:.2rem;}
+.msg .meta{display:block;font-size:.7rem;opacity:.65;margin-top:.3rem;}
+
+.empty-note{font-size:.85rem;color:var(--ink-faint);padding:1.2rem 0;}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav-row">
+    <div class="brand" data-nav="home">
+      <span class="brand-mark" id="icon-key"></span>
+      <span class="brand-name">LeaseKeeper</span>
+      <span class="proto-pill">Prototype</span>
+    </div>
+    <nav class="nav-links" id="marketing-links">
+      <button class="nav-link" data-scroll="problem-section">Product</button>
+      <button class="nav-link" data-scroll="workflow-section">How it works</button>
+      <button class="nav-link" data-scroll="pilot-section">Pilot</button>
+    </nav>
+    <div class="nav-ctas">
+      <button class="btn btn-line btn-sm" data-nav="tenant">Tenant demo</button>
+      <button class="btn btn-line btn-sm" data-nav="manager">Manager demo</button>
+      <button class="btn btn-forest btn-sm" data-scroll="pilot-section" id="request-pilot-nav">Request a pilot</button>
+    </div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<script>
+function I(name,attrs){
+  var paths={
+    key:'<circle cx="7" cy="12" r="3.3"></circle><path d="M10.1 12h10.4M16.8 12v3M19.3 12v2"></path>',
+    phone:'<path d="M6.3 4h3l1.3 3.7-1.9 1.7a12.3 12.3 0 0 0 5.9 5.9l1.7-1.9L20 15.8V19a1.3 1.3 0 0 1-1.4 1.3A15.4 15.4 0 0 1 4.7 5.4 1.3 1.3 0 0 1 6.3 4Z"></path>',
+    wrench:'<path d="M14.7 6.3a4.1 4.1 0 0 0-5.5 5l-5 5v3.4h3.4l5-5a4.1 4.1 0 0 0 5-5.5l-2.6 2.6-2-2z"></path>',
+    fileCheck:'<path d="M8 3h6l4 4v13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"></path><path d="M14 3v4h4"></path><path d="m9.3 14.2 2 2 4.2-4.4"></path>',
+    users:'<circle cx="8.8" cy="8.2" r="3"></circle><path d="M3.3 19.5a5.5 5.5 0 0 1 11 0"></path><circle cx="17" cy="9" r="2.3"></circle><path d="M14.8 19.5a4.3 4.3 0 0 1 6.9-3.4"></path>',
+    messageCircle:'<path d="M4 12a8 8 0 1 1 3.2 6.4L4 20l1.3-3.7A7.9 7.9 0 0 1 4 12z"></path>',
+    creditCard:'<rect x="3" y="6" width="18" height="13" rx="2"></rect><path d="M3 10h18"></path><path d="M7 15h4"></path>',
+    upload:'<path d="M12 16V5"></path><path d="m7 9 5-5 5 5"></path><path d="M5 19h14"></path>',
+    checkCircle:'<circle cx="12" cy="12" r="9"></circle><path d="m8.3 12.4 2.3 2.3 4.8-5.1"></path>',
+    alertTriangle:'<path d="M12 3.5 21.5 19.5h-19Z"></path><path d="M12 10v4"></path><circle cx="12" cy="16.8" r=".95" fill="currentColor" stroke="none"></circle>',
+    chevronRight:'<path d="m9 6 6 6-6 6"></path>',
+    arrowRight:'<path d="M4 12h16"></path><path d="m14 6 6 6-6 6"></path>',
+    plus:'<path d="M12 5v14"></path><path d="M5 12h14"></path>',
+    x:'<path d="m6 6 12 12"></path><path d="m18 6-12 12"></path>',
+    building:'<rect x="5" y="4" width="14" height="17"></rect><path d="M9 8h2M13 8h2M9 12h2M13 12h2M9 16h2M13 16h2"></path>',
+    calendar:'<rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16"></path><path d="M8 3v4"></path><path d="M16 3v4"></path>',
+    clock:'<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.4 2"></path>',
+    layoutDashboard:'<rect x="4" y="4" width="7" height="8" rx="1.3"></rect><rect x="13" y="4" width="7" height="5" rx="1.3"></rect><rect x="13" y="11" width="7" height="9" rx="1.3"></rect><rect x="4" y="14" width="7" height="6" rx="1.3"></rect>',
+    clipboardList:'<rect x="6" y="4" width="12" height="17" rx="1.5"></rect><rect x="9" y="2.3" width="6" height="3" rx="1"></rect><path d="M9 10.5h6M9 13.5h6M9 16.5h4"></path>',
+    send:'<path d="m4 12 16-8-5 16-3.5-6.5L4 12z"></path>',
+    table:'<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"></rect><path d="M3.5 10h17M3.5 15h17M10 4.5v15"></path>'
+  };
+  var size=(attrs&&attrs.size)||20;
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(paths[name]||'')+'</svg>';
+}
+
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+var STORE_KEY='leasekeeper_proto_v1';
+var DEFAULTS={
+  rentPaid:false,
+  paidOn:null,
+  maintenance:[
+    {id:'m1',property:'Riverside Commerce Center',unit:'204',tenant:'Jordan Lee',title:'HVAC not cooling',category:'HVAC',priority:'High',status:'In Progress',date:'Nov 24'},
+    {id:'m2',property:'Riverside Commerce Center',unit:'204',tenant:'Jordan Lee',title:'Flickering lights in hallway',category:'Electrical',priority:'Medium',status:'Scheduled',date:'Nov 20'},
+    {id:'m3',property:'Oak Street Business Park',unit:'110',tenant:'BrightPath Dental',title:'Leaking faucet in breakroom',category:'Plumbing',priority:'Low',status:'Open',date:'Nov 27'},
+    {id:'m4',property:'Harbor View Plaza',unit:'305',tenant:'Form & Function Architects',title:'Loading dock door stuck',category:'General',priority:'High',status:'Open',date:'Nov 28'},
+    {id:'m5',property:'Harbor View Plaza',unit:'212',tenant:'Form & Function Architects',title:'Pest control follow-up',category:'General',priority:'Medium',status:'Resolved',date:'Nov 12'}
+  ],
+  messages:[
+    {from:'manager',text:'Thanks for the HVAC report — tech is scheduled for Monday morning.',date:'Nov 25'}
+  ],
+  obligations:[
+    {id:'o1',title:'Certificate of insurance',property:'Riverside Commerce Center',unit:'204',tenant:'Jordan Lee',deadline:'Due Dec 12',step:3,uploaded:false,closed:false,overdue:false,file:null},
+    {id:'o2',title:'Fire inspection certificate',property:'Oak Street Business Park',unit:'— (building-wide)',tenant:'BrightPath Dental',deadline:'Was due Nov 22',step:1,uploaded:false,closed:false,overdue:true,file:null},
+    {id:'o3',title:'Signed estoppel certificate',property:'Harbor View Plaza',unit:'310',tenant:'Nova Design Studio',deadline:'Closed Nov 18',step:4,uploaded:true,closed:true,overdue:false,file:'estoppel-signed.pdf'}
+  ],
+  rentRollExtra:[
+    {tenant:'Atlas Coffee Roasters',property:'Riverside Commerce Center',unit:'108',amount:3100,status:'Paid'},
+    {tenant:'Nova Design Studio',property:'Harbor View Plaza',unit:'310',amount:5600,status:'Paid'},
+    {tenant:'BrightPath Dental',property:'Oak Street Business Park',unit:'110',amount:2800,status:'Overdue'},
+    {tenant:'Form & Function Architects',property:'Harbor View Plaza',unit:'212',amount:4700,status:'Due'},
+    {tenant:'Cedar & Sage Wellness',property:'Oak Street Business Park',unit:'105',amount:2400,status:'Paid'}
+  ]
+};
+
+var state=loadState();
+function loadState(){
+  try{
+    var raw=localStorage.getItem(STORE_KEY);
+    if(!raw) return JSON.parse(JSON.stringify(DEFAULTS));
+    var saved=JSON.parse(raw);
+    return Object.assign({},DEFAULTS,saved);
+  }catch(e){ return JSON.parse(JSON.stringify(DEFAULTS)); }
+}
+function saveState(){
+  try{ localStorage.setItem(STORE_KEY,JSON.stringify(state)); }catch(e){}
+}
+
+var tenantTab='overview';
+var managerTab='overview';
+var queueFilter='All';
+
+var WORKFLOW_STEPS=[
+  {t:'AI flags the clause'},
+  {t:'Manager confirms requirement and deadline'},
+  {t:'Tenant gets reminder and uploads proof'},
+  {t:'Manager reviews and closes task'}
+];
+
+function stepsRow(currentStep,closed,compact){
+  var cls='steps-row'+(compact?' compact':'');
+  var html='<div class="'+cls+'">';
+  WORKFLOW_STEPS.forEach(function(s,i){
+    var n=i+1;
+    var st='';
+    if(closed || n<currentStep) st='done';
+    else if(n===currentStep) st='active';
+    html+='<div class="step-tile '+st+'"><span class="step-num">0'+n+'</span><span>'+s.t+'</span></div>';
+  });
+  html+='</div>';
+  return html;
+}
+
+function pillForMaintenance(status){
+  var map={Open:'neutral','In Progress':'warn',Scheduled:'info',Resolved:'good'};
+  return '<span class="pill pill-'+(map[status]||'neutral')+'">'+status+'</span>';
+}
+function pillForPriority(p){
+  var map={High:'bad',Medium:'warn',Low:'neutral'};
+  return '<span class="pill pill-'+(map[p]||'neutral')+'">'+p+'</span>';
+}
+function pillForRent(s){
+  var map={Paid:'good',Due:'warn',Overdue:'bad'};
+  return '<span class="pill pill-'+(map[s]||'neutral')+'">'+s+'</span>';
+}
+
+/* ---------- MARKETING ---------- */
+function homeView(){
+  return ''+
+  '<section class="hero band">'+
+    '<div class="wrap hero-inner">'+
+      '<span class="eyebrow eyebrow-dark">Commercial property</span>'+
+      '<h1>The lease should run the property.</h1>'+
+      '<p class="lede">One place for commercial property managers and tenants to handle rent, maintenance, and lease obligations.</p>'+
+      '<div class="hero-ctas">'+
+        '<button class="btn btn-cream" data-scroll="pilot-section">Request a pilot</button>'+
+        '<button class="btn btn-line-dark" data-nav="manager">View live demo '+I('arrowRight',{size:16})+'</button>'+
+      '</div>'+
+    '</div>'+
+  '</section>'+
+
+  '<section class="band" id="problem-section">'+
+    '<div class="wrap">'+
+      '<div class="section-head">'+
+        '<span class="eyebrow">The problem</span>'+
+        '<h2>Too much of the day goes to follow-up.</h2>'+
+        '<p class="lede">Routine work and lease questions interrupt teams across calls, inboxes, and spreadsheets.</p>'+
+      '</div>'+
+      '<div class="grid grid-3">'+
+        '<div class="problem-card"><span class="chip">'+I('phone')+'</span><p>Maintenance requests arrive by phone.</p></div>'+
+        '<div class="problem-card"><span class="chip">'+I('wrench')+'</span><p>Tenants ask who handles HVAC service.</p></div>'+
+        '<div class="problem-card"><span class="chip">'+I('fileCheck')+'</span><p>Managers chase overdue insurance certificates.</p></div>'+
+      '</div>'+
+    '</div>'+
+  '</section>'+
+
+  '<section class="band" style="background:var(--paper-alt)">'+
+    '<div class="wrap">'+
+      '<div class="section-head">'+
+        '<span class="eyebrow">The workspace</span>'+
+        '<h2>One place for managers and tenants.</h2>'+
+      '</div>'+
+      '<div class="grid grid-2">'+
+        '<div class="ws-card">'+
+          '<div style="display:flex;align-items:center;gap:.8rem"><span class="chip">'+I('users')+'</span><h3>Tenants</h3></div>'+
+          '<ul class="ws-list">'+
+            '<li>'+I('checkCircle',{size:18})+'<span>Pay rent</span></li>'+
+            '<li>'+I('checkCircle',{size:18})+'<span>Submit and track maintenance</span></li>'+
+            '<li>'+I('checkCircle',{size:18})+'<span>Message the property team</span></li>'+
+            '<li>'+I('checkCircle',{size:18})+'<span>Find answers in their lease</span></li>'+
+          '</ul>'+
+          '<button class="btn btn-line" data-nav="tenant" style="align-self:flex-start">Try the tenant demo '+I('chevronRight',{size:16})+'</button>'+
+        '</div>'+
+        '<div class="ws-card">'+
+          '<div style="display:flex;align-items:center;gap:.8rem"><span class="chip">'+I('building')+'</span><h3>Managers</h3></div>'+
+          '<ul class="ws-list">'+
+            '<li>'+I('checkCircle',{size:18})+'<span>See rent status</span></li>'+
+            '<li>'+I('checkCircle',{size:18})+'<span>Track open requests</span></li>'+
+            '<li>'+I('checkCircle',{size:18})+'<span>Monitor overdue obligations across properties</span></li>'+
+          '</ul>'+
+          '<button class="btn btn-line" data-nav="manager" style="align-self:flex-start">Try the manager demo '+I('chevronRight',{size:16})+'</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+  '</section>'+
+
+  '<section class="band" id="workflow-section">'+
+    '<div class="wrap">'+
+      '<div class="section-head">'+
+        '<span class="eyebrow">Workflow</span>'+
+        '<h2>From lease clause to completed task.</h2>'+
+      '</div>'+
+      '<div class="lease-clause">'+
+        '<span style="font-family:var(--font-display);font-size:1.05rem">“Annual certificate of insurance required.”</span>'+
+        '<span class="pill pill-neutral">Lease clause</span>'+
+      '</div>'+
+      stepsRow(1,false,false)+
+    '</div>'+
+  '</section>'+
+
+  '<section class="band" style="background:var(--paper-alt)">'+
+    '<div class="wrap">'+
+      '<div class="section-head">'+
+        '<span class="eyebrow">Market &amp; vision</span>'+
+        '<h2>Built for commercial property managers.</h2>'+
+      '</div>'+
+      '<div class="grid grid-4">'+
+        '<div class="mkt-card a"><span class="chip">'+I('building')+'</span><p>First buyers: third-party commercial property management firms</p></div>'+
+        '<div class="mkt-card b"><span class="chip">'+I('users')+'</span><p>Also fits: self-managing commercial landlords</p></div>'+
+        '<div class="mkt-card b"><span class="chip">'+I('table')+'</span><p>Daily workspace alongside existing accounting software</p></div>'+
+        '<div class="mkt-card a"><span class="chip">'+I('clock')+'</span><p>Product vision: rent, maintenance, messaging, and lease Q&amp;A</p></div>'+
+      '</div>'+
+    '</div>'+
+  '</section>'+
+
+  '<section class="band pilot" id="pilot-section">'+
+    '<div class="wrap pilot-grid">'+
+      '<div class="stack" style="gap:1.4rem">'+
+        '<span class="eyebrow eyebrow-dark">Next steps</span>'+
+        '<h2>Let’s talk about a pilot.</h2>'+
+        '<div>'+
+          '<div class="pilot-path"><span class="chip chip-on-dark">'+I('building',{size:18})+'</span><div><strong>Commercial property managers</strong><p class="lede" style="margin-top:.2rem">Explore a pilot for your properties.</p></div></div>'+
+          '<div class="pilot-path"><span class="chip chip-on-dark">'+I('users',{size:18})+'</span><div><strong>Investors &amp; industry contacts</strong><p class="lede" style="margin-top:.2rem">Start a conversation or make an introduction.</p></div></div>'+
+        '</div>'+
+      '</div>'+
+      '<div id="pilot-form-slot">'+pilotFormHtml()+'</div>'+
+    '</div>'+
+  '</section>'+
+
+  '<footer class="site">'+
+    '<div class="wrap footer-row">'+
+      '<span>© 2026 LeaseKeeper</span>'+
+      '<span>Prototype — UI only, no live data or backend</span>'+
+    '</div>'+
+  '</footer>';
+}
+
+var pilotSubmitted=null;
+function pilotFormHtml(){
+  if(pilotSubmitted){
+    return '<div class="pilot-form pilot-success">'+
+      '<span class="chip">'+I('checkCircle')+'</span>'+
+      '<h3 style="color:var(--cream);font-family:var(--font-display)">Thanks, '+esc(pilotSubmitted.name)+'.</h3>'+
+      '<p class="lede" style="color:var(--cream-soft)">We’ll follow up at '+esc(pilotSubmitted.email)+' within one business day.</p>'+
+    '</div>';
+  }
+  return '<form class="pilot-form" data-form="pilot">'+
+    '<div class="form-grid">'+
+      '<div class="field"><label>Name</label><input required name="name" placeholder="Jordan Lee"></div>'+
+      '<div class="field"><label>Work email</label><input required type="email" name="email" placeholder="jordan@company.com"></div>'+
+      '<div class="field span2" style="grid-column:1/-1"><label>Company</label><input name="company" placeholder="Company name"></div>'+
+      '<div class="field span2" style="grid-column:1/-1"><label>I am a</label>'+
+        '<div class="radio-row">'+
+          '<label><input type="radio" name="role" value="Property manager" checked> Property manager</label>'+
+          '<label><input type="radio" name="role" value="Investor / industry contact"> Investor / industry contact</label>'+
+        '</div>'+
+      '</div>'+
+      '<div class="field span2" style="grid-column:1/-1"><label>Message</label><textarea name="message" rows="3" placeholder="A bit about your portfolio or interest"></textarea></div>'+
+    '</div>'+
+    '<button class="btn btn-cream" type="submit" style="align-self:flex-start">Send</button>'+
+  '</form>';
+}
+
+/* ---------- APP SHELL ---------- */
+function personaFor(role){
+  return role==='tenant'
+    ? 'Viewing as Jordan Lee · Tenant · Unit 204, Riverside Commerce Center'
+    : 'Viewing as Priya Shah · Property Manager · Meridian Property Group';
+}
+function sidebarFor(role){
+  var tabs=role==='tenant'
+    ? [['overview','layoutDashboard','Overview'],['maintenance','wrench','Maintenance'],['payments','creditCard','Payments'],['messages','messageCircle','Messages'],['lease','fileCheck','Lease & Docs']]
+    : [['overview','layoutDashboard','Overview'],['properties','building','Properties'],['maintenance','wrench','Maintenance queue'],['obligations','fileCheck','Obligations & compliance'],['rentroll','table','Rent roll'],['messages','messageCircle','Messages']];
+  var current=role==='tenant'?tenantTab:managerTab;
+  return '<nav class="app-sidebar">'+tabs.map(function(t){
+    return '<button data-tab="'+t[0]+'" data-role="'+role+'" class="'+(current===t[0]?'active':'')+'">'+I(t[1],{size:18})+'<span>'+t[2]+'</span></button>';
+  }).join('')+'</nav>';
+}
+function appShell(role,mainHtml){
+  return ''+
+  '<div class="app-shell">'+
+    '<div class="app-top"><div class="wrap app-top-row">'+
+      '<div class="role-toggle">'+
+        '<button class="role-btn '+(role==='tenant'?'active':'')+'" data-nav="tenant">Tenant</button>'+
+        '<button class="role-btn '+(role==='manager'?'active':'')+'" data-nav="manager">Manager</button>'+
+      '</div>'+
+      '<button class="btn btn-line btn-sm" data-nav="home">'+I('arrowRight',{size:14})+' Exit to site</button>'+
+    '</div></div>'+
+    '<div class="persona-bar"><div class="wrap">'+personaFor(role)+'</div></div>'+
+    '<div class="wrap app-body">'+
+      sidebarFor(role)+
+      '<div class="app-main" id="app-main">'+mainHtml+'</div>'+
+    '</div>'+
+  '</div>';
+}
+function renderMain(){
+  var el=document.getElementById('app-main');
+  if(!el) return;
+  var hash=location.hash.replace('#','');
+  el.innerHTML = hash==='manager' ? managerMain() : tenantMain();
+}
+
+/* ---------- TENANT APP ---------- */
+function myMaintenance(){
+  return state.maintenance.filter(function(m){ return m.unit==='204' && m.property==='Riverside Commerce Center'; });
+}
+function myObligation(){ return state.obligations.filter(function(o){ return o.unit==='204'; }); }
+
+function tenantMain(){
+  if(tenantTab==='maintenance') return tenantMaintenance();
+  if(tenantTab==='payments') return tenantPayments();
+  if(tenantTab==='messages') return tenantMessages();
+  if(tenantTab==='lease') return tenantLease();
+  return tenantOverview();
+}
+function tenantOverview(){
+  var open=myMaintenance().filter(function(m){return m.status!=='Resolved';}).length;
+  var obl=myObligation()[0];
+  return ''+
+  '<div class="grid grid-3">'+
+    '<div class="kpi-tile"><span class="label">Rent</span><span class="num tabular">'+(state.rentPaid?'Paid':'$4,250 due')+'</span><span class="row-sub">'+(state.rentPaid?'Paid '+state.paidOn:'Due Dec 5')+'</span></div>'+
+    '<div class="kpi-tile"><span class="label">Open maintenance</span><span class="num tabular">'+open+'</span><span class="row-sub">of '+myMaintenance().length+' total requests</span></div>'+
+    '<div class="kpi-tile"><span class="label">Next obligation</span><span class="num" style="font-size:1.1rem">'+(obl?obl.title:'None')+'</span><span class="row-sub">'+(obl?obl.deadline:'')+'</span></div>'+
+  '</div>'+
+  '<div class="card stack">'+
+    '<h3>Recent activity</h3>'+
+    '<div class="list-row"><span class="chip">'+I('messageCircle',{size:18})+'</span><div class="row-main"><div class="row-title">Priya Shah replied about HVAC</div><div class="row-sub">Nov 25</div></div></div>'+
+    '<div class="list-row"><span class="chip">'+I('wrench',{size:18})+'</span><div class="row-main"><div class="row-title">Flickering lights — scheduled for Dec 2</div><div class="row-sub">Nov 20</div></div></div>'+
+    '<div class="list-row"><span class="chip">'+I('fileCheck',{size:18})+'</span><div class="row-main"><div class="row-title">Certificate of insurance reminder sent</div><div class="row-sub">Nov 18</div></div></div>'+
+  '</div>';
+}
+function tenantMaintenance(){
+  var mine=myMaintenance();
+  return ''+
+  '<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">'+
+    '<h3>Maintenance requests</h3>'+
+  '</div>'+
+  '<details class="card disclose" style="padding:1.2rem">'+
+    '<summary class="btn btn-forest btn-sm" style="display:inline-flex">'+I('plus',{size:16})+' New request</summary>'+
+    '<form data-form="new-request" class="form-grid" style="margin-top:1.2rem">'+
+      '<div class="lk-field span2" style="grid-column:1/-1"><label>What’s going on?</label><input required name="title" placeholder="e.g. Thermostat not responding"></div>'+
+      '<div class="lk-field"><label>Category</label><select name="category"><option>HVAC</option><option>Electrical</option><option>Plumbing</option><option>General</option></select></div>'+
+      '<div class="lk-field"><label>Urgency</label><select name="priority"><option>Low</option><option selected>Medium</option><option>High</option></select></div>'+
+      '<div class="lk-field span2" style="grid-column:1/-1"><label>Details</label><textarea name="description" rows="3" placeholder="Anything that helps the tech diagnose it"></textarea></div>'+
+      '<button class="btn btn-forest" type="submit" style="grid-column:1/-1;justify-self:start">Submit request</button>'+
+    '</form>'+
+  '</details>'+
+  '<div class="card">'+
+    (mine.length? mine.map(function(m){
+      return '<div class="list-row"><span class="chip">'+I('wrench',{size:18})+'</span>'+
+        '<div class="row-main"><div class="row-title">'+esc(m.title)+'</div><div class="row-sub">'+esc(m.category)+' · Submitted '+esc(m.date)+'</div></div>'+
+        pillForPriority(m.priority)+pillForMaintenance(m.status)+
+      '</div>';
+    }).join('') : '<p class="empty-note">No maintenance requests yet.</p>')+
+  '</div>';
+}
+function tenantPayments(){
+  var history=[{m:'November',amt:'$4,250.00',status:'Paid'},{m:'October',amt:'$4,250.00',status:'Paid'}];
+  return ''+
+  '<h3>Payments</h3>'+
+  (state.rentPaid ?
+    '<div class="card card-accent stack">'+
+      '<div style="display:flex;align-items:center;gap:.8rem"><span class="chip">'+I('checkCircle')+'</span><div><div class="row-title">December rent paid</div><div class="row-sub">Paid '+esc(state.paidOn)+' · Confirmation #LK-20482</div></div></div>'+
+    '</div>'
+    :
+    '<div class="card card-accent stack">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">'+
+        '<div><div class="row-title">December rent</div><div class="row-sub">$4,250.00 · Due Dec 5 · Riverside Commerce Center, Unit 204</div></div>'+
+      '</div>'+
+      '<details class="disclose"><summary class="btn btn-forest btn-sm" style="display:inline-flex">Pay rent</summary>'+
+        '<div class="card-plain" style="border-radius:.8rem;padding:1rem;margin-top:1rem;display:flex;flex-direction:column;gap:.8rem">'+
+          '<p>Confirm payment of <strong>$4,250.00</strong> to Riverside Commerce Center using your account on file ending •4821.</p>'+
+          '<button class="btn btn-forest btn-sm" data-action="pay-rent" style="align-self:flex-start">Confirm payment</button>'+
+        '</div>'+
+      '</details>'+
+    '</div>'
+  )+
+  '<div class="card">'+
+    '<h3 style="margin-bottom:.8rem">Payment history</h3>'+
+    history.map(function(h){
+      return '<div class="list-row"><span class="chip">'+I('creditCard',{size:18})+'</span><div class="row-main"><div class="row-title">'+h.m+'</div><div class="row-sub tabular">'+h.amt+'</div></div><span class="pill pill-good">'+h.status+'</span></div>';
+    }).join('')+
+  '</div>';
+}
+function tenantMessages(){
+  return ''+
+  '<h3>Messages · Property team</h3>'+
+  '<div class="card stack">'+
+    '<div class="thread" id="thread">'+renderThread('tenant')+'</div>'+
+    '<form data-form="reply" data-role="tenant" style="display:flex;gap:.6rem;margin-top:.8rem">'+
+      '<input name="text" placeholder="Write a message…" style="flex:1" class="lk-field" required>'+
+      '<button class="btn btn-forest btn-sm" type="submit">'+I('send',{size:16})+'</button>'+
+    '</form>'+
+  '</div>';
+}
+function renderThread(role){
+  return state.messages.map(function(m){
+    var mine=m.from===role;
+    return '<div class="msg '+(mine?'mine':'them')+'">'+esc(m.text)+'<span class="meta">'+(m.from==='tenant'?'Jordan Lee':'Priya Shah')+' · '+esc(m.date)+'</span></div>';
+  }).join('');
+}
+function tenantLease(){
+  var faqs=[
+    ['Who handles HVAC service?','Property management handles all HVAC service and repair under Section 7.2 of your lease. Submit a maintenance request and a technician is dispatched within 2 business days.'],
+    ['When is rent due?','Rent is due on the 1st of each month, with a grace period through the 5th before late fees apply under Section 4.1.'],
+    ['How do I renew my lease?','Renewal notices go out 90 days before your term ends. You can accept, request changes, or decline from the notice your property manager sends.'],
+    ['What’s the security deposit policy?','Your deposit is refundable within 30 days of move-out, less any documented damage beyond normal wear, per Section 9.']
+  ];
+  var obl=myObligation()[0];
+  return ''+
+  '<h3>Lease obligations</h3>'+
+  (obl ? '<div class="card stack">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">'+
+      '<div><div class="row-title">'+esc(obl.title)+'</div><div class="row-sub">'+esc(obl.deadline)+'</div></div>'+
+      (obl.uploaded?'<span class="pill pill-good">Submitted — awaiting review</span>':'<label class="btn btn-line btn-sm">'+I('upload',{size:16})+' Upload proof<input type="file" hidden data-upload="'+obl.id+'"></label>')+
+    '</div>'+
+    stepsRow(obl.step,obl.closed,true)+
+  '</div>' : '')+
+  '<h3 style="margin-top:.4rem">Lease Q&amp;A</h3>'+
+  '<div class="card">'+faqs.map(function(f){
+    return '<details class="faq"><summary>'+f[0]+I('chevronRight',{size:16}).replace('<svg ','<svg class="chev" ')+'</summary><p class="faq-a">'+f[1]+'</p></details>';
+  }).join('')+'</div>';
+}
+
+/* ---------- MANAGER APP ---------- */
+function managerMain(){
+  if(managerTab==='properties') return managerProperties();
+  if(managerTab==='maintenance') return managerMaintenance();
+  if(managerTab==='obligations') return managerObligations();
+  if(managerTab==='rentroll') return managerRentRoll();
+  if(managerTab==='messages') return managerMessages();
+  return managerOverview();
+}
+function rentRollRows(){
+  return [{tenant:'Jordan Lee',property:'Riverside Commerce Center',unit:'204',amount:4250,status: state.rentPaid?'Paid':'Due'}].concat(state.rentRollExtra);
+}
+function managerOverview(){
+  var open=state.maintenance.filter(function(m){return m.status!=='Resolved';}).length;
+  var overdue=state.obligations.filter(function(o){return o.overdue&&!o.closed;}).length;
+  var rows=rentRollRows();
+  var collected=rows.filter(function(r){return r.status==='Paid';}).reduce(function(a,r){return a+r.amount;},0);
+  var total=rows.reduce(function(a,r){return a+r.amount;},0);
+  var pct=Math.round(collected/total*100);
+  return ''+
+  '<div class="grid grid-4">'+
+    '<div class="kpi-tile"><span class="label">Occupied units</span><span class="num tabular">32 / 35</span><span class="row-sub">91% across 3 properties</span></div>'+
+    '<div class="kpi-tile"><span class="label">Rent collected</span><span class="num tabular">$'+collected.toLocaleString()+'</span><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%"></div></div><span class="row-sub">'+pct+'% of $'+total.toLocaleString()+' this month</span></div>'+
+    '<div class="kpi-tile"><span class="label">Open maintenance</span><span class="num tabular">'+open+'</span><span class="row-sub">of '+state.maintenance.length+' total requests</span></div>'+
+    '<div class="kpi-tile"><span class="label">Overdue obligations</span><span class="num tabular" style="color:'+(overdue?'var(--bad)':'var(--ink)')+'">'+overdue+'</span><span class="row-sub">across all properties</span></div>'+
+  '</div>'+
+  '<div class="card stack">'+
+    '<h3>Recent activity</h3>'+
+    '<div class="list-row"><span class="chip">'+I('wrench',{size:18})+'</span><div class="row-main"><div class="row-title">Jordan Lee reported HVAC issue — Unit 204</div><div class="row-sub">Nov 24</div></div></div>'+
+    '<div class="list-row"><span class="chip">'+I('alertTriangle',{size:18})+'</span><div class="row-main"><div class="row-title">Fire inspection certificate past due — Oak Street</div><div class="row-sub">Flagged by LeaseKeeper AI</div></div></div>'+
+    '<div class="list-row"><span class="chip">'+I('checkCircle',{size:18})+'</span><div class="row-main"><div class="row-title">Estoppel certificate closed — Harbor View, Unit 310</div><div class="row-sub">Nov 18</div></div></div>'+
+  '</div>';
+}
+function managerProperties(){
+  var props=[
+    {name:'Riverside Commerce Center',units:12,occupancy:92},
+    {name:'Oak Street Business Park',units:8,occupancy:100},
+    {name:'Harbor View Plaza',units:15,occupancy:87}
+  ];
+  return '<h3>Properties</h3><div class="grid grid-3">'+props.map(function(p){
+    return '<div class="card stack">'+
+      '<span class="chip">'+I('building')+'</span>'+
+      '<div><div class="row-title">'+p.name+'</div><div class="row-sub">'+p.units+' units</div></div>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+p.occupancy+'%"></div></div>'+
+      '<span class="row-sub tabular">'+p.occupancy+'% occupied</span>'+
+    '</div>';
+  }).join('')+'</div>';
+}
+function managerMaintenance(){
+  var filters=['All','Open','In Progress','Scheduled','Resolved'];
+  var rows=state.maintenance.filter(function(m){return queueFilter==='All'||m.status===queueFilter;});
+  return ''+
+  '<h3>Maintenance queue</h3>'+
+  '<div class="filter-row">'+filters.map(function(f){
+    return '<button class="filter-pill '+(queueFilter===f?'active':'')+'" data-filter="'+f+'">'+f+'</button>';
+  }).join('')+'</div>'+
+  '<div class="card">'+(rows.length? rows.map(function(m){
+    return '<div class="list-row"><span class="chip">'+I('wrench',{size:18})+'</span>'+
+      '<div class="row-main"><div class="row-title">'+esc(m.title)+'</div><div class="row-sub">'+esc(m.property)+' · Unit '+esc(m.unit)+' · '+esc(m.tenant)+'</div></div>'+
+      pillForPriority(m.priority)+
+      '<select data-status-id="'+m.id+'" class="lk-field" style="width:auto">'+
+        ['Open','In Progress','Scheduled','Resolved'].map(function(s){return '<option '+(s===m.status?'selected':'')+'>'+s+'</option>';}).join('')+
+      '</select>'+
+    '</div>';
+  }).join('') : '<p class="empty-note">No requests match this filter.</p>')+'</div>';
+}
+function managerObligations(){
+  return '<h3>Obligations &amp; compliance</h3><div class="stack">'+state.obligations.map(function(o){
+    var badge = o.closed ? '<span class="pill pill-good">Closed</span>' : o.overdue ? '<span class="pill pill-bad">Overdue</span>' : '<span class="pill pill-info">Step '+o.step+' of 4</span>';
+    return '<details class="obligation">'+
+      '<summary>'+
+        '<span class="chip">'+I('fileCheck',{size:18})+'</span>'+
+        '<div class="row-main"><div class="row-title">'+esc(o.title)+'</div><div class="row-sub">'+esc(o.property)+' · '+esc(o.tenant)+' · '+esc(o.deadline)+'</div></div>'+
+        badge+
+        I('chevronRight',{size:18}).replace('<svg ','<svg class="chev" ')+
+      '</summary>'+
+      '<div class="obl-detail">'+
+        stepsRow(o.step,o.closed,true)+
+        (o.file?'<p class="row-sub" style="margin-top:.8rem">Uploaded file: '+esc(o.file)+'</p>':'')+
+        (!o.closed && o.step>=4 ? '<button class="btn btn-forest btn-sm" data-action="close-obligation" data-id="'+o.id+'" style="margin-top:1rem">Mark reviewed &amp; close</button>' : '')+
+      '</div>'+
+    '</details>';
+  }).join('')+'</div>';
+}
+function managerRentRoll(){
+  var rows=rentRollRows();
+  return '<h3>Rent roll</h3><div class="card table-wrap"><table class="rentroll">'+
+    '<tr><th>Tenant</th><th>Property</th><th>Unit</th><th>Amount</th><th>Status</th></tr>'+
+    rows.map(function(r){
+      return '<tr><td>'+esc(r.tenant)+'</td><td>'+esc(r.property)+'</td><td>'+esc(r.unit)+'</td><td class="tabular">$'+r.amount.toLocaleString()+'</td><td>'+pillForRent(r.status)+'</td></tr>';
+    }).join('')+
+  '</table></div>';
+}
+function managerMessages(){
+  return ''+
+  '<h3>Messages · Jordan Lee, Unit 204</h3>'+
+  '<div class="card stack">'+
+    '<div class="thread" id="thread">'+renderThread('manager')+'</div>'+
+    '<form data-form="reply" data-role="manager" style="display:flex;gap:.6rem;margin-top:.8rem">'+
+      '<input name="text" placeholder="Write a message…" style="flex:1" class="lk-field" required>'+
+      '<button class="btn btn-forest btn-sm" type="submit">'+I('send',{size:16})+'</button>'+
+    '</form>'+
+  '</div>';
+}
+
+/* ---------- ROUTER / EVENTS ---------- */
+function render(){
+  var hash=location.hash.replace('#','');
+  var route=(hash==='tenant'||hash==='manager')?hash:'home';
+  var app=document.getElementById('app');
+  app.innerHTML = route==='home' ? homeView() : appShell(route, route==='manager'?managerMain():tenantMain());
+  var icon=document.getElementById('icon-key');
+  if(icon) icon.innerHTML=I('key',{size:20});
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',render);
+
+document.addEventListener('click',function(e){
+  var navEl=e.target.closest('[data-nav]');
+  if(navEl){ location.hash=navEl.getAttribute('data-nav'); return; }
+  var scrollEl=e.target.closest('[data-scroll]');
+  if(scrollEl){
+    if(location.hash){ location.hash=''; setTimeout(function(){ var t=document.getElementById(scrollEl.getAttribute('data-scroll')); if(t) t.scrollIntoView({behavior:'smooth'}); },30); }
+    else { var t=document.getElementById(scrollEl.getAttribute('data-scroll')); if(t) t.scrollIntoView({behavior:'smooth'}); }
+    return;
+  }
+  var tabEl=e.target.closest('[data-tab]');
+  if(tabEl){
+    if(tabEl.getAttribute('data-role')==='tenant') tenantTab=tabEl.getAttribute('data-tab');
+    else managerTab=tabEl.getAttribute('data-tab');
+    renderMain();
+    return;
+  }
+  var filterEl=e.target.closest('[data-filter]');
+  if(filterEl){ queueFilter=filterEl.getAttribute('data-filter'); renderMain(); return; }
+  var payEl=e.target.closest('[data-action="pay-rent"]');
+  if(payEl){
+    state.rentPaid=true;
+    state.paidOn='Nov 30';
+    saveState();
+    renderMain();
+    return;
+  }
+  var closeEl=e.target.closest('[data-action="close-obligation"]');
+  if(closeEl){
+    var id=closeEl.getAttribute('data-id');
+    state.obligations.forEach(function(o){ if(o.id===id){ o.closed=true; } });
+    saveState();
+    renderMain();
+    return;
+  }
+});
+
+document.addEventListener('change',function(e){
+  var sel=e.target.closest('[data-status-id]');
+  if(sel){
+    var id=sel.getAttribute('data-status-id');
+    state.maintenance.forEach(function(m){ if(m.id===id) m.status=sel.value; });
+    saveState();
+    renderMain();
+    return;
+  }
+  var up=e.target.closest('[data-upload]');
+  if(up && up.files && up.files[0]){
+    var oid=up.getAttribute('data-upload');
+    var fname=up.files[0].name;
+    state.obligations.forEach(function(o){ if(o.id===oid){ o.uploaded=true; o.step=4; o.file=fname; } });
+    saveState();
+    renderMain();
+  }
+});
+
+document.addEventListener('submit',function(e){
+  var form=e.target;
+  if(form.getAttribute('data-form')==='pilot'){
+    e.preventDefault();
+    var fd=new FormData(form);
+    pilotSubmitted={name:fd.get('name'),email:fd.get('email')};
+    var slot=document.getElementById('pilot-form-slot');
+    if(slot) slot.innerHTML=pilotFormHtml();
+    return;
+  }
+  if(form.getAttribute('data-form')==='new-request'){
+    e.preventDefault();
+    var fd2=new FormData(form);
+    state.maintenance.unshift({
+      id:'m'+Date.now(),
+      property:'Riverside Commerce Center',
+      unit:'204',
+      tenant:'Jordan Lee',
+      title:fd2.get('title'),
+      category:fd2.get('category'),
+      priority:fd2.get('priority'),
+      status:'Open',
+      date:'Nov 30'
+    });
+    saveState();
+    renderMain();
+    return;
+  }
+  if(form.getAttribute('data-form')==='reply'){
+    e.preventDefault();
+    var fd3=new FormData(form);
+    var role=form.getAttribute('data-role');
+    var text=fd3.get('text');
+    if(text && text.trim()){
+      state.messages.push({from:role,text:text.trim(),date:'Just now'});
+      saveState();
+    }
+    renderMain();
+    var thread=document.getElementById('thread');
+    if(thread) thread.scrollTop=thread.scrollHeight;
+    return;
+  }
+});
+
+render();
+</script>
+</body>
+</html>
