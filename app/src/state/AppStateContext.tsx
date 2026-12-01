@@ -187,9 +187,22 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const getLeaseById = useCallback((id: string) => leases.find((l) => l.id === id), [leases])
   const getLeaseForTenant = useCallback((tenantId: string) => leases.find((l) => l.tenantId === tenantId), [leases])
 
-  const confirmObligation = useCallback((id: string) => {
-    setObligations((obs) => obs.map((o) => (o.id === id && o.status === 'Flagged' ? { ...o, status: 'Confirmed' } : o)))
-  }, [])
+  const confirmObligation = useCallback(
+    (id: string) => {
+      let prev: Obligation | undefined
+      setObligations((obs) =>
+        obs.map((o) => {
+          if (o.id !== id || o.status !== 'Flagged') return o
+          prev = o
+          return { ...o, status: 'Confirmed' }
+        }),
+      )
+      pushToast('Requirement confirmed', () => {
+        if (prev) setObligations((obs) => obs.map((o) => (o.id === id ? prev! : o)))
+      })
+    },
+    [pushToast],
+  )
 
   const sendReminder = useCallback(
     (id: string) => {

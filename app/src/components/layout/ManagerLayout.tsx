@@ -17,6 +17,7 @@ import {
 import { useAppState } from '../../state/AppStateContext'
 import { properties } from '../../data'
 import { RoleSwitcher } from '../ui/RoleSwitcher'
+import { GuidedDemoMenu } from '../ui/GuidedDemoMenu'
 import { MANAGER_NAME, COMPANY_NAME } from '../../data'
 
 function useCounts() {
@@ -112,13 +113,14 @@ export function ManagerLayout() {
           </button>
           <button
             onClick={() => window.dispatchEvent(new CustomEvent('lk:open-palette'))}
-            className="flex flex-1 max-w-sm items-center gap-2 rounded-control border border-line bg-paper px-3 py-2 text-sm text-muted"
+            className="flex min-w-0 flex-1 max-w-sm items-center gap-2 rounded-control border border-line bg-paper px-3 py-2 text-sm text-muted"
           >
-            <Search size={15} />
-            <span className="flex-1 text-left">Search leases, tenants, pages…</span>
-            <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd>
+            <Search size={15} className="shrink-0" />
+            <span className="min-w-0 flex-1 truncate text-left">Search leases, tenants, pages…</span>
+            <kbd className="shrink-0 rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd>
           </button>
           <div className="ml-auto flex items-center gap-3">
+            <GuidedDemoMenu />
             <RoleSwitcher />
             <NavLink
               to="/app/upload"
