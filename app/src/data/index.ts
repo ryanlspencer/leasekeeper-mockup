@@ -1,0 +1,12 @@
+export { properties, propertyById } from './properties'
+export { tenants, tenantById } from './tenants'
+export { vendors, vendorById, vendorsForTrade } from './vendors'
+export { leases, leaseById, leaseForTenant } from './leases'
+export { initialObligations } from './obligations'
+export { initialMaintenanceRequests } from './maintenance'
+export { initialCharges } from './charges'
+export { initialMessages } from './messages'
+
+export const MANAGER_NAME = 'Logan Spencer'
+export const COMPANY_NAME = 'Summit Ridge Property Co.'
+export const DEMO_TENANT_ID = 't-juniper-dental'
